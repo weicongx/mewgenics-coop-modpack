@@ -1,0 +1,81 @@
+# Mewgenics co-op mod pack
+
+A Windows installer that sets up the same 22 Mewgenics mods on two PCs, so they can be played together with [FFB Co-op](https://ffbcoop.com). FFB Co-op refuses players whose mods differ, so every file is checked against a fixed list.
+
+**The mods are not in this repository.** They belong to their authors. The installer opens each mod's Nexus page, waits for you to download it, and checks it before installing.
+
+## Install
+
+1. Have **Mewgenics 1.1.21239** on Steam. Other versions are refused.
+2. Install **FFB Co-op v142.1** from [ffbcoop.com](https://ffbcoop.com) and start it once.
+3. Log in to [nexusmods.com](https://www.nexusmods.com) in your browser.
+4. Download `Mewgenics-Coop-Modpack-Installer.exe` from [Releases](../../releases/latest) and run it. It isn't code-signed, so Windows may warn about an unknown publisher.
+5. Press **Install**. The Nexus pages open one at a time (24 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
+
+Your saves are copied to `Documents\Mewgenics save backup <date>` first. Files it replaces are moved to `Replaced by mod pack <date>` in the game folder.
+
+## Play
+
+- **Co-op:** run `Play Co-op (modded).bat` in the game folder. Both players need to start this way.
+- **Solo:** open `Mewtator\Mewtator.exe` and launch from there. Leave *Co-op Compat* off.
+
+Starting from Steam does not load most of the mods.
+
+## Status
+
+Tested: the game starts with all 22 mods in solo and in co-op, on one PC. **Not tested yet: an actual two-player game.** From reading the code:
+
+| Mod | In co-op |
+|---|---|
+| Quick-Cleanup | Let the host donate dead cats |
+| Furniture Sale | In a shared house, only the host should sell |
+| Collar Menu Extender | Avoid CAMPAIGN mode; it changes class unlocks in the save |
+| Solo Leveling | The level 18 reroll and level 25 item choice are the least certain |
+| C-X boss | A custom boss may go out of sync; back up before fighting it |
+
+Let neither Mewgenics nor FFB Co-op update without testing again. The pack is tied to these versions.
+
+## Co-op Compat
+
+Five of the mods hook game functions that FFB Co-op also needs. `payload/Mewtator/mods/Co-op Compat` is a small DLL (source included) that holds those hooks back until FFB Co-op has finished, then attaches them behind its own.
+
+It also makes FFB Co-op's "same mods" check skip four files that the mods write while running (`SoloLeveling.log`, `CollarMenuExtender_State.ini`, `cat_part_ranges.tsv`, `item_frame_ranges.tsv`), because they never match between two PCs. Everything else is still compared.
+
+## Undo
+
+Delete `version.dll`, `chainloader.ini`, `Play Co-op (modded).bat` and the `Mewtator` folder from the game folder, then move anything from `Replaced by mod pack <date>` back. A save that already contains modded cats or items may need your save backup.
+
+## Downloads used
+
+| Mod | Nexus file ID |
+|---|---|
+| [Mewtator](https://www.nexusmods.com/mewgenics/mods/1) | 1876 |
+| [Mewjector](https://www.nexusmods.com/mewgenics/mods/218) | 1738 |
+| [Improved Inventory](https://www.nexusmods.com/mewgenics/mods/526) | 1731 |
+| [Quick-Cleanup](https://www.nexusmods.com/mewgenics/mods/341) | 1582 |
+| [Trailblazer](https://www.nexusmods.com/mewgenics/mods/378) | 1584 |
+| [Furniture Sale](https://www.nexusmods.com/mewgenics/mods/421) | 1583 |
+| [Mewlinks](https://www.nexusmods.com/mewgenics/mods/512) | 1616 |
+| [Show Set Bonuses - Indicators](https://www.nexusmods.com/mewgenics/mods/44) | 1861 |
+| [Event Compendium](https://www.nexusmods.com/mewgenics/mods/350) | 1478 |
+| [Collar Menu Extender](https://www.nexusmods.com/mewgenics/mods/544) | 1718 |
+| [Commander Class V2 - Full Colour](https://www.nexusmods.com/mewgenics/mods/240) | 1758 |
+| [Tactician Collar](https://www.nexusmods.com/mewgenics/mods/456) | 1642 |
+| [New Disorders](https://www.nexusmods.com/mewgenics/mods/136) | 1835 |
+| [Less Cats (half)](https://www.nexusmods.com/mewgenics/mods/24) | 42 |
+| [Bigger Storage Early](https://www.nexusmods.com/mewgenics/mods/9) | 355 |
+| [Better Furniture](https://www.nexusmods.com/mewgenics/mods/34) | 54 |
+| [No Breaking Items](https://www.nexusmods.com/mewgenics/mods/19) | 518 |
+| [Guaranteed Boss Loot](https://www.nexusmods.com/mewgenics/mods/536) | 1683 |
+| [Better Loot](https://www.nexusmods.com/mewgenics/mods/161) | 501 |
+| [Easier Sets](https://www.nexusmods.com/mewgenics/mods/78) | 212 |
+| [Reroll Level ups x3](https://www.nexusmods.com/mewgenics/mods/31) | 826 |
+| [Solo Leveling](https://www.nexusmods.com/mewgenics/mods/448) | 1730 |
+| [MewCatPartFramework](https://www.nexusmods.com/mewgenics/mods/489) | 1606 |
+| [C-X boss](https://www.nexusmods.com/mewgenics/mods/590) | 1921 |
+
+## Build
+
+`installer/build.ps1` uses the C# compiler that ships with Windows. `installer/make_files_list.py` rebuilds `files.txt` from an installed game and the downloads.
+
+Not affiliated with the Mewgenics developers, FFB Co-op or the mod authors.
