@@ -92,9 +92,12 @@ class Core {
             : "FFB Co-op isn't installed in this game folder. You need v142.1 to play together; get it from ffbcoop.com and start it once.") + "\n\nInstall the mods anyway?")) throw new Stop("Stopped. Nothing was changed.");
 
         // 1. downloads
-        int n = 0;
-        foreach (Archive a in Archives) { Check(); Progress(n, Archives.Count * 2);
+        int n = 0; string leftOut = null;
+        foreach (Archive a in Archives) { Check(); Progress(n, Archives.Count * 2); a.Path = null;
             if (!Find(a, dirs)) {
+                if (a.File == 0) {   // our fixed build: not on Nexus, only in the mod files
+                    if (!Ask("The fixed Bigger Wallet file isn't in this folder. It comes with the mod files and isn't on Nexus.\n\nInstall without it? Co-op only works if both players leave it out.")) throw new Stop("Stopped. Nothing was changed.");
+                    leftOut = "BiggerWallet"; Log("Leaving out " + a.Name); n++; continue; }
                 if (!OpenBrowser) throw new Stop("Missing download: " + a.Name + " " + a.Url);
                 Log("Opening " + a.Name + " on Nexus. If the download doesn't start, log in and press Manual or Slow download.");
                 Process.Start(a.Url);
@@ -106,7 +109,7 @@ class Core {
         try {
             string stage = Path.Combine(tmp, "s"); Directory.CreateDirectory(stage); string tar = Path.Combine(Environment.SystemDirectory, "tar.exe");
             if (!File.Exists(tar)) throw new Stop("Windows' tar.exe is missing. Windows 10 (1803) or later is needed.");
-            for (int k = 0; k < Archives.Count; k++) { Check(); Progress(Archives.Count + k, Archives.Count * 2); Log("Unpacking " + Archives[k].Name);
+            for (int k = 0; k < Archives.Count; k++) { if (Archives[k].Path == null) continue; Check(); Progress(Archives.Count + k, Archives.Count * 2); Log("Unpacking " + Archives[k].Name);
                 string x = Path.Combine(tmp, "x" + k); Directory.CreateDirectory(x);
                 Unpack(tar, Archives[k].Path, x);
                 Dictionary<string, string> have = new Dictionary<string, string>();
@@ -117,6 +120,7 @@ class Core {
                 string to = Path.Combine(stage, r.Substring(8).Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(to));
                 using (Stream s = Res(r)) using (FileStream o = File.Create(to)) s.CopyTo(o); }
             string mods = Path.Combine(stage, @"Mewtator\mods"), live = Path.Combine(game, @"Mewtator\mods"); StringBuilder dlls = new StringBuilder();
+            if (leftOut != null) { string ml = Path.Combine(mods, "modlist.txt"); File.WriteAllLines(ml, Array.FindAll(File.ReadAllLines(ml), delegate(string l) { return l.Trim() != leftOut; }), new UTF8Encoding(false)); }
             foreach (string m in File.ReadAllLines(Path.Combine(mods, "modlist.txt"))) if (m.Trim() != "") { string[] ds = Directory.GetFiles(Path.Combine(mods, m.Trim()), "*.dll"); Array.Sort(ds, StringComparer.OrdinalIgnoreCase);
                 foreach (string d in ds) dlls.Append(Path.Combine(live, m.Trim(), Path.GetFileName(d)) + "\r\n"); }
             UTF8Encoding utf8 = new UTF8Encoding(false); File.WriteAllText(Path.Combine(mods, "mewtator_dll_manifest.txt"), dlls.ToString(), utf8);
@@ -145,9 +149,9 @@ class Core {
                 if (Directory.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); Directory.Move(to, bak); any = true; }
                 else if (File.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); File.Move(to, bak); any = true; }
                 Directory.CreateDirectory(Path.GetDirectoryName(to)); if (Directory.Exists(from)) CopyDir(from, to); else File.Copy(from, to); }
-            foreach (Target t in targets) if (Sha(Path.Combine(game, t.Rel)) != t.Sha) throw new Stop("Check failed after installing: " + t.Rel);
+            int done = 0; foreach (Target t in targets) if (Archives[t.Archive].Path == null) continue; else if (Sha(Path.Combine(game, t.Rel)) == t.Sha) done++; else throw new Stop("Check failed after installing: " + t.Rel);
             if (any) Log("Your previous files were moved to " + old);
-            Progress(1, 1); Log(""); Log("Done: " + targets.Count + " files installed and checked.");
+            Progress(1, 1); Log(""); Log("Done: " + done + " files installed and checked.");
             Log("Co-op: run \"Play Co-op (modded).bat\" in the game folder."); Log("Solo: open Mewtator\\Mewtator.exe and launch from there."); }
         catch (UnauthorizedAccessException e) { throw new Stop("Windows blocked a file: " + e.Message + "\r\nClose the game, then try again (as administrator if it still fails)."); }
         finally { try { Directory.Delete(tmp, true); } catch (Exception) { } } }
@@ -165,7 +169,7 @@ class Window : Form {
         log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.BackColor = Color.White; log.SetBounds(12, 82, 611, 305); log.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(log);
         bar.SetBounds(12, 400, 500, 26); bar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(bar);
         go.Text = "Install"; go.SetBounds(523, 399, 100, 28); go.Anchor = AnchorStyles.Bottom | AnchorStyles.Right; go.Click += Click; Controls.Add(go);
-        Say("This installs 22 mods, Mewtator and Mewjector for playing Mewgenics with FFB Co-op."); Say(""); Say("If you were given the mod files, put this program in the same folder as them and press Install.");
+        Say("This installs 23 mods, Mewtator and Mewjector for playing Mewgenics with FFB Co-op."); Say(""); Say("If you were given the mod files, put this program in the same folder as them and press Install.");
         Say(""); Say("Otherwise:"); Say("1. Install FFB Co-op v142.1 (ffbcoop.com) and start it once."); Say("2. Log in to nexusmods.com in your browser.");
         Say("3. Press Install. Each mod's Nexus page opens in turn; this window carries on when its file has downloaded."); Say("");
         Say("Your saves are backed up first, and any files replaced are kept in the game folder."); Say(""); }

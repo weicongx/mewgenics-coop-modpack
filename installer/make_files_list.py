@@ -9,7 +9,8 @@ MODS = [(1,1876,"Mewtator","Mewtator 1 "),(218,1738,"Mewjector","Release 218 "),
  (544,1718,"Collar Menu Extender","Collar Menu Extender"),(240,1758,"Commander Class V2 - Full Colour","Commander Class"),(456,1642,"Tactician Collar","Tactician"),
  (136,1835,"New Disorders","NewDisorders"),(24,42,"Less Cats (half)","Less Cats"),(9,355,"Bigger Storage Early","Bigger Storage"),(34,54,"Better Furniture","Better Furt"),
  (19,518,"No Breaking Items","No Breaking"),(536,1683,"Guaranteed Boss Loot","Guaranteed Boss"),(161,501,"Better Loot","Better Loot"),(78,212,"Easier Sets","EasierSets"),
- (31,826,"Reroll Level ups x3","Rerollx3-31-2-1774830968.zip"),(448,1730,"Solo Leveling","Solo Leveling"),(489,1606,"MewCatPartFramework","MewCatPart"),(590,1921,"C-X boss","TerminatrixMod")]
+ (31,826,"Reroll Level ups x3","Rerollx3-31-2-1774830968.zip"),(448,1730,"Solo Leveling","Solo Leveling"),(489,1606,"MewCatPartFramework","MewCatPart"),(590,1921,"C-X boss","TerminatrixMod"),
+ (306,0,"Bigger Wallet (fixed)","Bigger Wallet 1.0.1")]   # file id 0: a fixed build that is not on Nexus
 GENERATED = {"SoloLeveling.log","CollarMenuExtender_State.ini","cat_part_ranges.tsv","item_frame_ranges.tsv","config.json","modlist.txt","mewtator_dll_manifest.txt","mewtator_dll_manifest.txt.solo"}
 sha = lambda p: hashlib.sha256(open(p,"rb").read()).hexdigest()
 def walk(r):

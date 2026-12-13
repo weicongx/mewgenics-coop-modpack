@@ -1,6 +1,6 @@
 # Mewgenics co-op mod pack
 
-A Windows installer that sets up the same 22 Mewgenics mods on two PCs, so they can be played together with [FFB Co-op](https://ffbcoop.com). FFB Co-op refuses players whose mods differ, so every file is checked against a fixed list.
+A Windows installer that sets up the same 23 Mewgenics mods on two PCs, so they can be played together with [FFB Co-op](https://ffbcoop.com). FFB Co-op refuses players whose mods differ, so every file is checked against a fixed list.
 
 **The mods are not in this repository.** They belong to their authors. The installer opens each mod's Nexus page, waits for you to download it, and checks it before installing.
 
@@ -16,6 +16,8 @@ You need **Mewgenics 1.1.21239** on Steam. Other versions are refused. The insta
 2. Log in to [nexusmods.com](https://www.nexusmods.com) in your browser.
 3. Run the installer and press **Install**. The Nexus pages open one at a time (24 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
 
+The fixed Bigger Wallet build isn't on Nexus, so this way the installer offers to leave it out. Both players must then leave it out.
+
 Your saves are copied to `Documents\Mewgenics save backup <date>` first. Files it replaces are moved to `Replaced by mod pack <date>` in the game folder.
 
 ## Play
@@ -27,7 +29,7 @@ Starting from Steam does not load most of the mods.
 
 ## Status
 
-Tested: the game starts with all 22 mods in solo and in co-op, on one PC. **Not tested yet: an actual two-player game.** From reading the code:
+Tested: the game starts with all 23 mods in solo and in co-op, on one PC. **Not tested yet: an actual two-player game.** From reading the code:
 
 | Mod | In co-op |
 |---|---|
@@ -36,6 +38,7 @@ Tested: the game starts with all 22 mods in solo and in co-op, on one PC. **Not 
 | Collar Menu Extender | Avoid CAMPAIGN mode; it changes class unlocks in the save |
 | Solo Leveling | The level 18 reroll and level 25 item choice are the least certain |
 | C-X boss | A custom boss may go out of sync; back up before fighting it |
+| Bigger Wallet | Earning more than 99 coins in a real run is not tested yet, solo or co-op |
 
 Let neither Mewgenics nor FFB Co-op update without testing again. The pack is tied to these versions.
 
@@ -77,6 +80,8 @@ Delete `version.dll`, `chainloader.ini`, `Play Co-op (modded).bat` and the `Mewt
 | [Solo Leveling](https://www.nexusmods.com/mewgenics/mods/448) | 1730 |
 | [MewCatPartFramework](https://www.nexusmods.com/mewgenics/mods/489) | 1606 |
 | [C-X boss](https://www.nexusmods.com/mewgenics/mods/590) | 1921 |
+
+Bigger Wallet is a modified build of [Pseudonym_Tim's mod](https://github.com/Pseudonym-Tim/mewgenics-bigger-wallet) (MIT). It comes with the mod files, not from Nexus.
 
 ## Build
 
