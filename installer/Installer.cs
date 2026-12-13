@@ -92,12 +92,12 @@ class Core {
             : "FFB Co-op isn't installed in this game folder. You need v142.1 to play together; get it from ffbcoop.com and start it once.") + "\n\nInstall the mods anyway?")) throw new Stop("Stopped. Nothing was changed.");
 
         // 1. downloads
-        int n = 0; string leftOut = null;
+        int n = 0; List<string> leftOut = new List<string>();
         foreach (Archive a in Archives) { Check(); Progress(n, Archives.Count * 2); a.Path = null;
             if (!Find(a, dirs)) {
                 if (a.File == 0) {   // our fixed build: not on Nexus, only in the mod files
-                    if (!Ask("The fixed Bigger Wallet file isn't in this folder. It comes with the mod files and isn't on Nexus.\n\nInstall without it? Co-op only works if both players leave it out.")) throw new Stop("Stopped. Nothing was changed.");
-                    leftOut = "BiggerWallet"; Log("Leaving out " + a.Name); n++; continue; }
+                    if (!Ask("The " + a.Name + " file isn't in this folder. It comes with the mod files and isn't on Nexus.\n\nInstall without it? Co-op only works if both players leave it out.")) throw new Stop("Stopped. Nothing was changed.");
+                    leftOut.Add(a.Name.StartsWith("Furniture Sale") ? "FurnitureSale" : "BiggerWallet"); Log("Leaving out " + a.Name); n++; continue; }
                 if (!OpenBrowser) throw new Stop("Missing download: " + a.Name + " " + a.Url);
                 Log("Opening " + a.Name + " on Nexus. If the download doesn't start, log in and press Manual or Slow download.");
                 Process.Start(a.Url);
@@ -120,7 +120,7 @@ class Core {
                 string to = Path.Combine(stage, r.Substring(8).Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(to));
                 using (Stream s = Res(r)) using (FileStream o = File.Create(to)) s.CopyTo(o); }
             string mods = Path.Combine(stage, @"Mewtator\mods"), live = Path.Combine(game, @"Mewtator\mods"); StringBuilder dlls = new StringBuilder();
-            if (leftOut != null) { string ml = Path.Combine(mods, "modlist.txt"); File.WriteAllLines(ml, Array.FindAll(File.ReadAllLines(ml), delegate(string l) { return l.Trim() != leftOut; }), new UTF8Encoding(false)); }
+            if (leftOut.Count > 0) { string ml = Path.Combine(mods, "modlist.txt"); File.WriteAllLines(ml, Array.FindAll(File.ReadAllLines(ml), delegate(string l) { return !leftOut.Contains(l.Trim()); }), new UTF8Encoding(false)); }
             foreach (string m in File.ReadAllLines(Path.Combine(mods, "modlist.txt"))) if (m.Trim() != "") { string[] ds = Directory.GetFiles(Path.Combine(mods, m.Trim()), "*.dll"); Array.Sort(ds, StringComparer.OrdinalIgnoreCase);
                 foreach (string d in ds) dlls.Append(Path.Combine(live, m.Trim(), Path.GetFileName(d)) + "\r\n"); }
             UTF8Encoding utf8 = new UTF8Encoding(false); File.WriteAllText(Path.Combine(mods, "mewtator_dll_manifest.txt"), dlls.ToString(), utf8);

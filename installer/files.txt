@@ -3,7 +3,7 @@ A	218	1738	Mewjector	99942	958f74722bb215109457660c664172a17ec3a5758d720cf6e750f
 A	526	1731	Improved Inventory	141713	bccd069c4c81a4bbcc3a163ad9dc8e3a2f6a4cd5da29a43da76bafd2bf825fb4
 A	341	1582	Quick-Cleanup	951877	68a2a459f1ac5100c95143959a9c9ba0f8e6a8424e4a48baa56e28a7b0627b13
 A	378	1584	Trailblazer	394530	00d81aba5d3c1b15ed5cf9a7837ca0956e53ccd2d9ff676a67d4e583706c2f15
-A	421	1583	Furniture Sale	2134139	7f0c582f5950ec9813681512d824595f071a46260cebb58cf00e078fe50f60f4
+A	421	0	Furniture Sale (co-op fixed)	2160732	c8e827533fd046b6e1648a8921cc823ee8d1c13f4333c8f984c4c6a1e5c1a405
 A	512	1616	Mewlinks	82461	4350ffe1ac426040972239eed8d368d5127bcb146243a83c2598827aebe68b10
 A	44	1861	Show Set Bonuses - Indicators	91117	914e1142001d502a29c50a3b5d90510579071e387e3267a4faafdf0838052f57
 A	350	1478	Event Compendium	47368	896c0681be54fe571ac29a4b23e43e5d1ab62042859ca8a2842eff03fdbff900
@@ -1198,7 +1198,7 @@ F	4	Mewtator\mods\Trailblazer\preview.png	b72079da1de12c02a8937b59731c82f8fb4104
 F	4	Mewtator\mods\Trailblazer\Trailblazer.dll	41837449a1be184f5ded139f0ef52a83062df7b66d2eece0ed91898e42a952c6
 F	4	Mewtator\mods\Trailblazer\Trailblazer.ini	637441ad3e85d1a3a7339911be573c4d31945cac4a18586f003560d546b288ec
 F	5	Mewtator\mods\FurnitureSale\description.json	da87f9530f6045502deace1218c06a22ab10588500b9b5c71dd17b09b6330c55
-F	5	Mewtator\mods\FurnitureSale\FurnitureSale.dll	376281a3574c56918bdc6a472766e495fa7ebc997cd425212edad49d94152d26
+F	5	Mewtator\mods\FurnitureSale\FurnitureSale.dll	261e7da455c6c550967eed35ca3a70d87fb0b4e5354e2bac4ce6982960de9014
 F	5	Mewtator\mods\FurnitureSale\preview.png	00d3d5fe3dbc68594de95cf99a5f563d1b51f81e29c7bd8a389412efa2bcb251
 F	5	Mewtator\mods\FurnitureSale\data\text\combined.csv.append	d4649d9de3e6e3cf5ba428906987cad59162054bd9b68af97de64fb30576629e
 F	5	Mewtator\mods\FurnitureSale\swfs\house_furniture_sell_tweak.swf	66cbadba92e75e84642244e6acc701e9984d137f3cabdef2f415f1fa9a3a22ad
@@ -1275,7 +1275,7 @@ F	10	Mewtator\mods\Commander Class V2 - Full Colour\swfs\Miniboss_Intro_Commande
 F	10	Mewtator\mods\Commander Class V2 - Full Colour\swfs\swflist.gon.patch	bbb629ae6bb4398e7b5d4a10ec45a60fe5bb30788e68d9804b03d8ffaf0279e5
 F	10	Mewtator\mods\Commander Class V2 - Full Colour\textures\fx_palette.png	09537a7df9176933de8afa12167e1779382b6b42bf417335479166cb0aebc243
 F	10	Mewtator\mods\Commander Class V2 - Full Colour\textures\palettetest.png	7f311f95149ae9dba4debae4106424e48fc0306e811993d6aed5c6f4d476f6e6
-F	0	Mewtator\mods\Commander Class V2 - Full Colour\textures\cursor\default.png	bd7f2a27a44d9765ceb132e9ae5130ac26a838884944863166505b244fe1cedb
+F	10	Mewtator\mods\Commander Class V2 - Full Colour\textures\cursor\default.png	bd7f2a27a44d9765ceb132e9ae5130ac26a838884944863166505b244fe1cedb
 F	11	Mewtator\mods\Tactician\description.json	e902b48045001616a10a4f1fd5458a342dce2426ce1d8ac5826cb086024fc79e
 F	11	Mewtator\mods\Tactician\preview.png	d84c36c56e36e45188f58664a116b1579c408592157b6a7bed390ff19bd88334
 F	11	Mewtator\mods\Tactician\data\adventure_progression_unlocks.gon.patch	ed6eafd058d2ebdce2bb04722248c961a45817ae009cb3e939bbfa7caff58f7f
@@ -1362,7 +1362,7 @@ F	16	Mewtator\mods\NoBreakingItems\data\items\neck_items.gon.merge	cb5e487d4f4e9
 F	16	Mewtator\mods\NoBreakingItems\data\items\trinkets.gon.merge	c4eba5693a952f031b0d143e74f8a4acf6a904b170f5ca2574db35147b8edd8b
 F	16	Mewtator\mods\NoBreakingItems\data\items\weapons.gon.merge	68e47de7105ac9304c2749fb1938b8f070d3c5b6e0230a2390726930a52ebed5
 F	17	Mewtator\mods\GuaranteedBossLoot\description.json	c1276504a43a2be2cad3c80d299850c3acaf8adfa4288a73cb459e36390e1d55
-F	2	Mewtator\mods\GuaranteedBossLoot\LICENSE	ee4be713b2537f0ff3b4b816144c0aa4b115031c5600cd7d941e93d6b3017be7
+F	17	Mewtator\mods\GuaranteedBossLoot\LICENSE	ee4be713b2537f0ff3b4b816144c0aa4b115031c5600cd7d941e93d6b3017be7
 F	17	Mewtator\mods\GuaranteedBossLoot\README.md	ecf163cd825978d23f4f940d2282187ce4d3588ac97841381fadb3d178220866
 F	17	Mewtator\mods\GuaranteedBossLoot\data\events\quest_events.gon.patch	221f3504538f88b41c31fb197f85298d58c38aefb4608a249f625c2181793401
 F	18	Mewtator\mods\Better Loot\description.json	87b7bc9e118bc902e12fcdc9f7acba7021d11b2e10bd1d2790133d35282dbfd7

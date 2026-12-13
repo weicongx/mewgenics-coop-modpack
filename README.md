@@ -14,9 +14,9 @@ You need **Mewgenics 1.1.21239** on Steam. Other versions are refused. The insta
 
 1. Install **FFB Co-op v142.1** from [ffbcoop.com](https://ffbcoop.com) and start it once.
 2. Log in to [nexusmods.com](https://www.nexusmods.com) in your browser.
-3. Run the installer and press **Install**. The Nexus pages open one at a time (23 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
+3. Run the installer and press **Install**. The Nexus pages open one at a time (22 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
 
-The fixed Bigger Wallet build isn't on Nexus, so this way the installer offers to leave it out. Both players must then leave it out.
+The fixed Bigger Wallet and Furniture Sale builds aren't on Nexus, so this way the installer offers to leave them out. Both players must then leave out the same ones.
 
 Your saves are copied to `Documents\Mewgenics save backup <date>` first. Files it replaces are moved to `Replaced by mod pack <date>` in the game folder.
 
@@ -70,7 +70,7 @@ Delete `version.dll`, `chainloader.ini`, `Play Co-op (modded).bat` and the `Mewt
 | [Improved Inventory](https://www.nexusmods.com/mewgenics/mods/526) | 1731 |
 | [Quick-Cleanup](https://www.nexusmods.com/mewgenics/mods/341) | 1582 |
 | [Trailblazer](https://www.nexusmods.com/mewgenics/mods/378) | 1584 |
-| [Furniture Sale](https://www.nexusmods.com/mewgenics/mods/421) | 1583 |
+| [Furniture Sale](https://www.nexusmods.com/mewgenics/mods/421) | fixed build, comes with the mod files |
 | [Mewlinks](https://www.nexusmods.com/mewgenics/mods/512) | 1616 |
 | [Show Set Bonuses - Indicators](https://www.nexusmods.com/mewgenics/mods/44) | 1861 |
 | [Event Compendium](https://www.nexusmods.com/mewgenics/mods/350) | 1478 |
@@ -90,6 +90,8 @@ Delete `version.dll`, `chainloader.ini`, `Play Co-op (modded).bat` and the `Mewt
 | [MewCatPartFramework](https://www.nexusmods.com/mewgenics/mods/489) | 1606 |
 
 Bigger Wallet is a modified build of [Pseudonym_Tim's mod](https://github.com/Pseudonym-Tim/mewgenics-bigger-wallet) (MIT). It comes with the mod files, not from Nexus.
+
+Furniture Sale is a modified build of [Pseudonym_Tim's mod](https://github.com/Pseudonym-Tim/mewgenics-sell-furniture) (MIT). After co-op reloads the house it read the old house, which is being cleared away, and that crashed the game. It now reads the newest one. It comes with the mod files, not from Nexus.
 
 ## Build
 
