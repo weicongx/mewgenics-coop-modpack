@@ -128,7 +128,10 @@ class Core {
                 + "\",\r\n  \"language\": \"English\",\r\n  \"dll_injection_enabled\": true,\r\n  \"mewtator_intro_enabled\": false\r\n}\r\n", utf8);
             string ini = null; foreach (string f in Directory.GetFiles(tmp, "chainloader.ini", SearchOption.AllDirectories)) ini = f;
             if (ini == null) throw new Stop("chainloader.ini is missing from the Mewjector download.");
-            File.WriteAllText(Path.Combine(stage, "chainloader.ini"), Regex.Replace(File.ReadAllText(ini), @"(?m)^MewtatorManifest=[^\r\n]*", delegate { return "MewtatorManifest=" + Path.Combine(live, "mewtator_dll_manifest.txt"); }), utf8);
+            string iniText = Regex.Replace(File.ReadAllText(ini), @"(?m)^MewtatorManifest=[^\r\n]*", delegate { return "MewtatorManifest=" + Path.Combine(live, "mewtator_dll_manifest.txt"); });
+            // Logging off: in co-op, FFB Co-op catches ~1,000 faults a second and Mewjector's VEH logs each one, which drops the game to ~4 fps.
+            iniText = Regex.Replace(iniText, @"(?m)^Logging=[^\r\n]*", "Logging=0");
+            File.WriteAllText(Path.Combine(stage, "chainloader.ini"), iniText, utf8);
 
             if (addCoop) { Log("Unpacking FFB Co-op"); string x = Path.Combine(stage, "FFB Co-op"); Directory.CreateDirectory(x); Unpack(tar, coopZip.Path, x);
                 if (Sha(Path.Combine(x, "mewcoop.dll")) != CoopSha) throw new Stop("The FFB Co-op download is not v142.1.");
@@ -149,6 +152,8 @@ class Core {
                 if (Directory.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); Directory.Move(to, bak); any = true; }
                 else if (File.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); File.Move(to, bak); any = true; }
                 Directory.CreateDirectory(Path.GetDirectoryName(to)); if (Directory.Exists(from)) CopyDir(from, to); else File.Copy(from, to); }
+            foreach (string gone in new[] { "TerminatrixMod" }) { string to = Path.Combine(live, gone), bak = Path.Combine(old, @"Mewtator\mods\" + gone);   // mods dropped from the pack
+                if (Directory.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); Directory.Move(to, bak); any = true; Log("Removed " + gone + ": no longer in the pack"); } }
             int done = 0; foreach (Target t in targets) if (Archives[t.Archive].Path == null) continue; else if (Sha(Path.Combine(game, t.Rel)) == t.Sha) done++; else throw new Stop("Check failed after installing: " + t.Rel);
             if (any) Log("Your previous files were moved to " + old);
             Progress(1, 1); Log(""); Log("Done: " + done + " files installed and checked.");
@@ -169,7 +174,7 @@ class Window : Form {
         log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.BackColor = Color.White; log.SetBounds(12, 82, 611, 305); log.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(log);
         bar.SetBounds(12, 400, 500, 26); bar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(bar);
         go.Text = "Install"; go.SetBounds(523, 399, 100, 28); go.Anchor = AnchorStyles.Bottom | AnchorStyles.Right; go.Click += Click; Controls.Add(go);
-        Say("This installs 23 mods, Mewtator and Mewjector for playing Mewgenics with FFB Co-op."); Say(""); Say("If you were given the mod files, put this program in the same folder as them and press Install.");
+        Say("This installs 22 mods, Mewtator and Mewjector for playing Mewgenics with FFB Co-op."); Say(""); Say("If you were given the mod files, put this program in the same folder as them and press Install.");
         Say(""); Say("Otherwise:"); Say("1. Install FFB Co-op v142.1 (ffbcoop.com) and start it once."); Say("2. Log in to nexusmods.com in your browser.");
         Say("3. Press Install. Each mod's Nexus page opens in turn; this window carries on when its file has downloaded."); Say("");
         Say("Your saves are backed up first, and any files replaced are kept in the game folder."); Say(""); }

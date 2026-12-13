@@ -19,5 +19,4 @@ EasierSets
 Reroll
 Solo Leveling
 MewCatPartFramework
-TerminatrixMod
 BiggerWallet
