@@ -154,6 +154,12 @@ class Core {
                 Directory.CreateDirectory(Path.GetDirectoryName(to)); if (Directory.Exists(from)) CopyDir(from, to); else File.Copy(from, to); }
             foreach (string gone in new[] { "TerminatrixMod" }) { string to = Path.Combine(live, gone), bak = Path.Combine(old, @"Mewtator\mods\" + gone);   // mods dropped from the pack
                 if (Directory.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); Directory.Move(to, bak); any = true; Log("Removed " + gone + ": no longer in the pack"); } }
+            // Relay off: FFB Co-op's relay is in Helsinki (~110 ms from the US). With it off, friends join by IP, e.g. over Tailscale.
+            string cj = Path.Combine(coop, "mewcoop.json");
+            if (File.Exists(cj)) { string j = File.ReadAllText(cj), j2 = Regex.Replace(j, "(\"relay\"\\s*:\\s*)true", "${1}false");
+                if (j2 != j) { string bak = Path.Combine(old, @"FFB Co-op\mewcoop.json"); Directory.CreateDirectory(Path.GetDirectoryName(bak)); File.Copy(cj, bak, true); any = true; File.WriteAllText(cj, j2, utf8); }
+                Log(Regex.IsMatch(j2, "\"relay\"\\s*:\\s*false") ? "FFB Co-op relay is off: join the host by IP address (see the README)." : "Set \"relay\": false in FFB Co-op\\mewcoop.json yourself (see the README)."); }
+            else Log("Start FFB Co-op once, then set \"relay\": false in FFB Co-op\\mewcoop.json (see the README).");
             int done = 0; foreach (Target t in targets) if (Archives[t.Archive].Path == null) continue; else if (Sha(Path.Combine(game, t.Rel)) == t.Sha) done++; else throw new Stop("Check failed after installing: " + t.Rel);
             if (any) Log("Your previous files were moved to " + old);
             Progress(1, 1); Log(""); Log("Done: " + done + " files installed and checked.");

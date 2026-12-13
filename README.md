@@ -27,9 +27,19 @@ Your saves are copied to `Documents\Mewgenics save backup <date>` first. Files i
 
 Starting from Steam does not load most of the mods.
 
+### Connecting (relay off)
+
+The installer turns off FFB Co-op's relay (`"relay": false` in `FFB Co-op\mewcoop.json`). The relay server is in Helsinki, which added about 110 ms from the US; joining directly over [Tailscale](https://tailscale.com) measured about 65 ms. With the relay off there are no room codes: the joiner connects to the host's IP address on port 27600.
+
+1. Both players install Tailscale. The host shares their PC with the joiner: in the Tailscale admin console, *Machines* → the host's PC → *…* → *Share*. Don't share accounts; a share only reaches that one PC.
+2. The host presses **Host** as usual. Their Tailscale address is the `100.x.x.x` one shown by `tailscale ip -4`.
+3. The joiner presses **Join** and enters that address.
+
+To use room codes again, set `"relay": true` in `mewcoop.json` on both PCs.
+
 ## Status
 
-Tested: the game starts with all 23 mods in solo and in co-op, on one PC. **Not tested yet: an actual two-player game.** From reading the code:
+Tested: the game starts with all 22 mods in solo and in co-op, and two PCs connect directly over Tailscale (about 65 ms). **Not tested yet: a full two-player run.** From reading the code:
 
 | Mod | In co-op |
 |---|---|
