@@ -23,7 +23,7 @@ class Core {
     public const string CoopSha = "e6dc53b791f67461c424f8f79eed22f09497222d450b3abb69cd8187803e7276";   // mewcoop.dll 142.1
     public Action<string> Log; public Action<int, int> Progress; public Func<string, bool> Ask; public volatile bool Cancel;
     public bool OpenBrowser = true; public string BackupRoot;
-    public readonly List<Archive> Archives = new List<Archive>(); readonly List<Target> targets = new List<Target>();
+    public readonly List<Archive> Archives = new List<Archive>(); readonly List<Target> targets = new List<Target>(); Archive coopZip;
     readonly Dictionary<string, bool> rejected = new Dictionary<string, bool>();
 
     static Stream Res(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }
@@ -31,6 +31,7 @@ class Core {
     public Core() {
         foreach (string l in Text("files.txt").Split('\n')) { string[] p = l.Split('\t');
             if (p[0] == "A") Archives.Add(new Archive { Mod = int.Parse(p[1]), File = int.Parse(p[2]), Name = p[3], Size = long.Parse(p[4]), Sha = p[5] });
+            else if (p[0] == "C") coopZip = new Archive { Name = p[1], Size = long.Parse(p[2]), Sha = p[3] };
             else if (p[0] == "F") targets.Add(new Target { Archive = int.Parse(p[1]), Rel = p[2], Sha = p[3] }); } }
 
     public static string Sha(string f) { using (SHA256 h = SHA256.Create()) using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -70,6 +71,10 @@ class Core {
         foreach (string f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
         foreach (string d in Directory.GetDirectories(from)) CopyDir(d, Path.Combine(to, Path.GetFileName(d))); }
 
+    static void Unpack(string tar, string file, string to) {
+        ProcessStartInfo si = new ProcessStartInfo(tar, "-xf \"" + file + "\" -C \"" + to + "\"") { UseShellExecute = false, CreateNoWindow = true };
+        using (Process p = Process.Start(si)) { p.WaitForExit(); if (p.ExitCode != 0) throw new Stop("Could not unpack " + file); } }
+
     static void Busy() { foreach (string n in new[] { "Mewgenics", "Mewtator", "mewcoop_loader" }) if (Process.GetProcessesByName(n).Length > 0) throw new Stop("Close Mewgenics and Mewtator first, then press Install again."); }
 
     public void Run(string game, string downloads) {
@@ -78,14 +83,16 @@ class Core {
         if (game.IndexOfAny("!%^&".ToCharArray()) >= 0) throw new Stop("The game folder's path contains ! % ^ or &, which the co-op launcher can't handle.");
         if (Stamp(exe) != GameStamp) throw new Stop("This pack only works with Mewgenics 1.1.21239, and this is a different version.\r\nBoth players need that exact version.");
         Busy();
-        string coop = Path.Combine(game, @"FFB Co-op\mewcoop.dll");
-        if (!File.Exists(coop)) { if (!Ask("FFB Co-op isn't installed in this game folder yet. You need v142.1 to play together; get it from ffbcoop.com.\n\nInstall the mods anyway?")) throw new Stop("Stopped. Install FFB Co-op, then press Install again."); }
-        else if (Sha(coop) != CoopSha) { if (!Ask("Your FFB Co-op is not v142.1, the version this pack was made for. Some mods may not work in co-op, and both players need the same version.\n\nInstall the mods anyway?")) throw new Stop("Stopped. Nothing was changed."); }
-
-        if (File.Exists(coop) && !File.Exists(Path.Combine(game, @"FFB Co-op\mewcoop.json")) && !Ask("FFB Co-op has not been set up yet: its settings file (mewcoop.json) is missing, and without it most of co-op's syncing is off. Start FFB Co-op once on its own before you use this pack.\n\nInstall the mods anyway?")) throw new Stop("Stopped. Start FFB Co-op once, then press Install again.");
+        string[] dirs = { downloads, AppDomain.CurrentDomain.BaseDirectory };
+        string coop = Path.Combine(game, "FFB Co-op"), dll = Path.Combine(coop, "mewcoop.dll"); bool addCoop = false;
+        bool right = File.Exists(dll) && Sha(dll) == CoopSha && File.Exists(Path.Combine(coop, "mewcoop_loader.exe")), setUp = File.Exists(Path.Combine(coop, "mewcoop.json"));
+        if (right && setUp) Log("OK  FFB Co-op v142.1 is already installed");
+        else if (Find(coopZip, dirs)) { addCoop = true; Log("OK  FFB Co-op v142.1"); }
+        else if (!Ask((File.Exists(dll) ? (right ? "FFB Co-op has not been set up yet. Start it once on its own first." : "Your FFB Co-op is not v142.1, the version this pack was made for. Both players need the same version.")
+            : "FFB Co-op isn't installed in this game folder. You need v142.1 to play together; get it from ffbcoop.com and start it once.") + "\n\nInstall the mods anyway?")) throw new Stop("Stopped. Nothing was changed.");
 
         // 1. downloads
-        string[] dirs = { downloads, AppDomain.CurrentDomain.BaseDirectory }; int n = 0;
+        int n = 0;
         foreach (Archive a in Archives) { Check(); Progress(n, Archives.Count * 2);
             if (!Find(a, dirs)) {
                 if (!OpenBrowser) throw new Stop("Missing download: " + a.Name + " " + a.Url);
@@ -101,8 +108,7 @@ class Core {
             if (!File.Exists(tar)) throw new Stop("Windows' tar.exe is missing. Windows 10 (1803) or later is needed.");
             for (int k = 0; k < Archives.Count; k++) { Check(); Progress(Archives.Count + k, Archives.Count * 2); Log("Unpacking " + Archives[k].Name);
                 string x = Path.Combine(tmp, "x" + k); Directory.CreateDirectory(x);
-                ProcessStartInfo si = new ProcessStartInfo(tar, "-xf \"" + Archives[k].Path + "\" -C \"" + x + "\"") { UseShellExecute = false, CreateNoWindow = true };
-                using (Process p = Process.Start(si)) { p.WaitForExit(); if (p.ExitCode != 0) throw new Stop("Could not unpack " + Archives[k].Path); }
+                Unpack(tar, Archives[k].Path, x);
                 Dictionary<string, string> have = new Dictionary<string, string>();
                 foreach (string f in Directory.GetFiles(x, "*", SearchOption.AllDirectories)) have[Sha(f)] = f;
                 foreach (Target t in targets) if (t.Archive == k) { string src; if (!have.TryGetValue(t.Sha, out src)) throw new Stop("A file is missing from " + Archives[k].Name + ": " + t.Rel);
@@ -120,6 +126,10 @@ class Core {
             if (ini == null) throw new Stop("chainloader.ini is missing from the Mewjector download.");
             File.WriteAllText(Path.Combine(stage, "chainloader.ini"), Regex.Replace(File.ReadAllText(ini), @"(?m)^MewtatorManifest=[^\r\n]*", delegate { return "MewtatorManifest=" + Path.Combine(live, "mewtator_dll_manifest.txt"); }), utf8);
 
+            if (addCoop) { Log("Unpacking FFB Co-op"); string x = Path.Combine(stage, "FFB Co-op"); Directory.CreateDirectory(x); Unpack(tar, coopZip.Path, x);
+                if (Sha(Path.Combine(x, "mewcoop.dll")) != CoopSha) throw new Stop("The FFB Co-op download is not v142.1.");
+                if (setUp) File.Delete(Path.Combine(x, "mewcoop.json")); }   // keep the player's own settings and host code
+
             // 3. back up, then install
             Check(); Busy(); string when = DateTime.Now.ToString("yyyy-MM-dd HHmmss");
             string saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Glaiel Games\Mewgenics");
@@ -129,6 +139,7 @@ class Core {
             List<string> parts = new List<string>(); foreach (string f in Directory.GetFiles(stage)) parts.Add(Path.GetFileName(f));
             foreach (string f in Directory.GetFileSystemEntries(Path.Combine(stage, "Mewtator"))) if (Path.GetFileName(f) != "mods") parts.Add(@"Mewtator\" + Path.GetFileName(f));
             foreach (string f in Directory.GetFileSystemEntries(mods)) parts.Add(@"Mewtator\mods\" + Path.GetFileName(f));
+            if (addCoop) foreach (string f in Directory.GetFiles(Path.Combine(stage, "FFB Co-op"))) parts.Add(@"FFB Co-op\" + Path.GetFileName(f));   // file by file: logs and save backups in that folder stay
             Log("Installing");
             foreach (string p in parts) { string from = Path.Combine(stage, p), to = Path.Combine(game, p), bak = Path.Combine(old, p);
                 if (Directory.Exists(to)) { Directory.CreateDirectory(Path.GetDirectoryName(bak)); Directory.Move(to, bak); any = true; }
@@ -154,8 +165,10 @@ class Window : Form {
         log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.BackColor = Color.White; log.SetBounds(12, 82, 611, 305); log.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(log);
         bar.SetBounds(12, 400, 500, 26); bar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; Controls.Add(bar);
         go.Text = "Install"; go.SetBounds(523, 399, 100, 28); go.Anchor = AnchorStyles.Bottom | AnchorStyles.Right; go.Click += Click; Controls.Add(go);
-        Say("This installs 22 mods, Mewtator and Mewjector for playing Mewgenics together."); Say(""); Say("1. Install FFB Co-op v142.1 (ffbcoop.com) and start it once."); Say("2. Log in to nexusmods.com in your browser (a free account works).");
-        Say("3. Press Install. Each mod's Nexus page opens in turn; this window carries on when its file has downloaded."); Say(""); Say("Your saves are backed up first, and any files replaced are kept in the game folder."); Say(""); }
+        Say("This installs 22 mods, Mewtator and Mewjector for playing Mewgenics with FFB Co-op."); Say(""); Say("If you were given the mod files, put this program in the same folder as them and press Install.");
+        Say(""); Say("Otherwise:"); Say("1. Install FFB Co-op v142.1 (ffbcoop.com) and start it once."); Say("2. Log in to nexusmods.com in your browser.");
+        Say("3. Press Install. Each mod's Nexus page opens in turn; this window carries on when its file has downloaded."); Say("");
+        Say("Your saves are backed up first, and any files replaced are kept in the game folder."); Say(""); }
     void Say(string s) { log.AppendText(s + "\r\n"); }
     void UI(Action a) { if (IsDisposed) return; try { Invoke(a); } catch (ObjectDisposedException) { } catch (InvalidOperationException) { } }
     protected override void OnFormClosing(FormClosingEventArgs e) { if (running) { e.Cancel = true; core.Cancel = true; } base.OnFormClosing(e); }

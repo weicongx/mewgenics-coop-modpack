@@ -6,11 +6,15 @@ A Windows installer that sets up the same 22 Mewgenics mods on two PCs, so they 
 
 ## Install
 
-1. Have **Mewgenics 1.1.21239** on Steam. Other versions are refused.
-2. Install **FFB Co-op v142.1** from [ffbcoop.com](https://ffbcoop.com) and start it once.
-3. Log in to [nexusmods.com](https://www.nexusmods.com) in your browser.
-4. Download `Mewgenics-Coop-Modpack-Installer.exe` from [Releases](../../releases/latest) and run it. It isn't code-signed, so Windows may warn about an unknown publisher.
-5. Press **Install**. The Nexus pages open one at a time (24 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
+You need **Mewgenics 1.1.21239** on Steam. Other versions are refused. The installer isn't code-signed, so Windows may warn about an unknown publisher.
+
+**If you were given the mod files:** download `Mewgenics-Coop-Modpack-Installer.exe` from [Releases](../../releases/latest), put it in the same folder as the files, run it and press **Install**. If FFB Co-op is among the files, it is set up too.
+
+**Otherwise:**
+
+1. Install **FFB Co-op v142.1** from [ffbcoop.com](https://ffbcoop.com) and start it once.
+2. Log in to [nexusmods.com](https://www.nexusmods.com) in your browser.
+3. Run the installer and press **Install**. The Nexus pages open one at a time (24 downloads). If one doesn't start by itself, press *Manual* or *Slow download* on the page.
 
 Your saves are copied to `Documents\Mewgenics save backup <date>` first. Files it replaces are moved to `Replaced by mod pack <date>` in the game folder.
 

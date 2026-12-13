@@ -36,6 +36,8 @@ def main(game, dl):
         if not hits: sys.exit("not in any download: "+rel)
         same = [h for h in hits if h[1]==os.path.basename(p).lower()] or hits
         out.append("\t".join(["F",str(same[0][0]),rel,sha(p)]))
-    open(os.path.join(HERE,"files.txt"),"w",encoding="utf-8",newline="\n").write("\n".join(out)+"\n")
+    old = os.path.join(HERE,"files.txt")   # keep the FFB Co-op line, which is written by hand
+    if os.path.exists(old): out += [l.rstrip("\n") for l in open(old,encoding="utf-8") if l.startswith("C\t")]
+    open(old,"w",encoding="utf-8",newline="\n").write("\n".join(out)+"\n")
     print(sum(l[0]=="A" for l in out),"downloads,",sum(l[0]=="F" for l in out),"files")
 main(*sys.argv[1:])

@@ -1422,3 +1422,4 @@ F	23	Mewtator\mods\TerminatrixMod\swfs\portraits_cx.swf	20415aeeeded04245aa34705
 F	23	Mewtator\mods\TerminatrixMod\swfs\stevenoffice_cx.swf	6fa33d2e2fbda3f1de83e42da9292014a2e7a0fb1ce541af52ccee29d813ea26
 F	23	Mewtator\mods\TerminatrixMod\swfs\swflist.gon.append	800b5c8be47ea994accdd5a53803956e2aa640c6edc90239d7a796bfe34baf68
 F	23	Mewtator\mods\TerminatrixMod\swfs\cutscenes\house_boss_returns_tx.swf	514421cd6c8582acf4067bb0353f125b2a34f4ce80d374c9294c863e25aa3ba7
+C	FFB Co-op v142.1	82924686	5bc72e8e8f17221e929d90e4fba4bf0648e895f516e1a6cff759303f098633fa
